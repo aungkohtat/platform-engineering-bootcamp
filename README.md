@@ -114,7 +114,7 @@ day page below has my notes, the commands I ran, and my own thinking on the topi
 |--------|-------|-------|-----------|
 | ✅ | 0 · Thinking in platforms | — | I can name the platform's users, value, and scope |
 | 🟨 | 1 · Compute foundation | kubeadm, Cilium, OpenEBS, Gateway API | A self-managed cluster is safe to be a platform |
-| ⬜ | 2 · Platform control plane | GitLab CI, Flux CD | Everything ships from Git through one delivery loop |
+| 🟨 | 2 · Platform control plane | GitLab CI, Flux CD | Everything ships from Git through one delivery loop |
 | ⬜ | 3 · Cross-cutting capabilities | cert-manager, Keycloak, OpenBao, Kyverno | Identity, secrets, policy, and TLS reach every workload |
 | ⬜ | 4 · Observability and security ops | OpenTelemetry + LGTM, Falco | The platform is measurable and defensible in production |
 | ⬜ | 5 · Portal and golden paths | Backstage, Crossplane | A developer self-serves a new service end to end |
@@ -163,4 +163,6 @@ work clusters are unreachable. Machine-local overrides go in `.envrc.local` (git
   `templates/day-notes.md`. Add it to the session log and update the phase status above.
 - **No secrets in git.** `pre-commit` runs gitleaks; install with `pre-commit install`.
   OpenBao and Keycloak dev credentials stay in local env files, which are gitignored.
-- The GitOps layout (`clusters/`, `infrastructure/`, `apps/`) is added when the FluxCD module starts.
+- **GitOps state lives outside this repo.** Phase 2 uses two GitLab projects: `hello` (app
+  code and CI) and `pe-fleet` (the GitOps repo Flux reconciles, with `clusters/` and `apps/`).
+  This repo keeps only notes and labs, never cluster state.
