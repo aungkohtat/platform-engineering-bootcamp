@@ -137,6 +137,11 @@ day page below has my notes, the commands I ran, and my own thinking on the topi
 
 - [`labs/kubeadm-ha/`](labs/kubeadm-ha/) — Phase 1 kubeadm HA cluster on Vagrant.
 
+## Guides
+
+- [How pe-fleet ships changes](docs/guides/pe-fleet-gitops.md) — Phase 2 GitOps model:
+  the two repos, the merge-request flow, the review gate and labels.
+
 ## Local setup
 
 ```bash
