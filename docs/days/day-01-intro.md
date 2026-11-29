@@ -143,8 +143,8 @@ sequenceDiagram
     Dev->>BS: Pick "New service" template
     BS->>GL: Create repo + CI pipeline from template
     Dev->>GL: Push code
-    GL->>GL: Build, test, scan image
-    GL->>GL: Update image tag in GitOps repo
+    GL->>GL: Build, test, scan, push image to registry
+    FX->>GL: Commit new image tag to GitOps repo (image automation)
     FX->>GL: Pull desired state
     FX->>K8s: Apply manifests
     Note over K8s: Kyverno checks policy<br/>OpenBao injects secrets<br/>Cilium secures traffic
