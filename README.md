@@ -132,6 +132,13 @@ day page below has my notes, the commands I ran, and my own thinking on the topi
 | 5 | | [Multi-tenancy](docs/days/day-05-multi-tenancy.md) | Phase 1 · lesson 0007 |
 | 6 | 2026-11-07 | [Gateway API](docs/days/day-06-gateway-api.md) | Phase 1 · lesson 0012 |
 | 7 | 2026-11-08 | [Sizing for production](docs/days/day-07-sizing-for-production.md) | Phase 1 · lesson 0013 |
+| 8 | | _notes to write_ | |
+| 9 | | _notes to write_ | |
+| 10 | | _notes to write_ | |
+| 11 | | _notes to write_ | |
+| 12 | | _notes to write_ | |
+| 13 | | _notes to write_ | |
+| 14 | 2026-11-29 | [Secrets in Git, safely: SOPS and age](docs/days/day-14-secrets-in-git.md) | Phase 2 · lesson 0011 |
 
 ## Labs
 
