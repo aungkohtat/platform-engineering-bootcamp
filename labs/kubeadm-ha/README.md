@@ -5,16 +5,7 @@ workers on a VirtualBox host-only network, so it works on any Wi-Fi. keepalived 
 one VIP straight onto the apiservers. Cilium runs with no kube-proxy, announces
 LoadBalancer IPs on that network, and serves the Gateway API.
 
-```
-            Host-only network 192.168.56.0/24        this Mac = admin workstation
-                              │
-                 kyl-vip 192.168.56.10:6443   ← keepalived, health-checks the apiserver
-                              │
-        kyl-cp1 .11 ────── kyl-cp2 .12 ────── kyl-cp3 .13     apiserver + stacked etcd
-        kyl-w1  .14        kyl-w2  .15                         Cilium (no kube-proxy)
-                              │
-         LoadBalancer IPs .200–.207 ← Cilium L2 announcement ← Cilium Gateway
-```
+![Lab architecture: a Mac reaches three control planes through kyl-vip, and apps on two workers through lab-gateway](../../docs/images/lab-architecture.svg)
 
 | Pinned | Version |
 |---|---|
