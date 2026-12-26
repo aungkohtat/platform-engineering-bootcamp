@@ -237,4 +237,15 @@ flux events --for Kustomization/hello              # why did it fail?
 kustomize build apps/hello/overlays/prod           # preview an overlay before the MR
 ```
 
-Lessons 0011 (SOPS + age) and 0012 (image automation, alerting) aren't published yet.
+## 9 · What comes after lesson 0010
+
+| Lesson | Adds to `pe-fleet` |
+|---|---|
+| 0011 | Encrypted Secrets with SOPS and age: [Day 14](../days/day-14-secrets-in-git.md) |
+| 0012 | Flux commits image bumps itself, within a bounded version range, and sends alerts |
+| 0013 | A webhook receiver, so a merge deploys in seconds and polling is only the safety net |
+| 0014 | Higher concurrency, sharding, and an alert on sustained reconcile failure |
+
+Two details to take from the Flux docs rather than lesson 0014: the shard label is
+`sharding.fluxcd.io/key`, and the main controller must select `!sharding.fluxcd.io/key` so
+unlabelled objects are still reconciled.
