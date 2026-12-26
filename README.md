@@ -47,7 +47,7 @@ flowchart TB
     gw["Gateway API<br/>HTTPRoute by hostname"]
     lb["Cilium L2 LB<br/>LAN IP pool"]
     cp["3× control plane<br/>kubeadm · etcd · VIP"]
-    wk["3× workers<br/>containerd · tuned kernel"]
+    wk["2× workers<br/>containerd · tuned kernel"]
     net["Cilium eBPF CNI<br/>no kube-proxy"]
     ten["Tenancy<br/>namespaces · RBAC · quotas"]
     sto["Storage<br/>OpenEBS LocalPV · NFS"]
@@ -87,9 +87,9 @@ flowchart TB
   classDef done fill:#d1fae5,stroke:#059669,color:#064e3b
   classDef wip fill:#fef3c7,stroke:#d97706,color:#78350f
   classDef todo fill:#f3f4f6,stroke:#9ca3af,color:#374151
-  class cp,net,lb done
-  class wk,ten,gw wip
-  class portal,paths,xp,scm,ci,reg,flux,kc,bao,kyv,cm,falco,sto,otel,lgtm,slo todo
+  class cp,net,lb,wk done
+  class ten,gw,sto wip
+  class portal,paths,xp,scm,ci,reg,flux,kc,bao,kyv,cm,falco,otel,lgtm,slo todo
 ```
 
 🟩 built · 🟨 in progress · ⬜ not started
