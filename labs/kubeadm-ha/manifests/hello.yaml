@@ -1,0 +1,62 @@
+# Lesson 0012: an app team's side of the split. Phase 2 replaces this with your own
+# image, delivered by Flux, so delete it before lesson 0008.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hello
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello
+  namespace: hello
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hello
+  template:
+    metadata:
+      labels:
+        app: hello
+    spec:
+      containers:
+        - name: hello
+          image: traefik/whoami:v1.11.0
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello
+  namespace: hello
+spec:
+  selector:
+    app: hello
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: hello
+  namespace: hello
+spec:
+  parentRefs:
+    - name: lab-gateway
+      namespace: platform-ingress
+  hostnames:
+    # nip.io resolves this to 192.168.56.200. Change it if the Gateway gets another IP.
+    - hello.192-168-56-200.nip.io
+  rules:
+    - backendRefs:
+        - name: hello
+          port: 80

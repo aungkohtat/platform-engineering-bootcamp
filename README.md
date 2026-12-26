@@ -148,7 +148,8 @@ day page below has my notes, the commands I ran, and my own thinking on the topi
 
 ## Labs
 
-- [`labs/kubeadm-ha/`](labs/kubeadm-ha/) — Phase 1 kubeadm HA cluster on Vagrant.
+- [`labs/kubeadm-ha/`](labs/kubeadm-ha/) — Phase 1 kubeadm HA cluster on Vagrant. Every
+  later phase runs on it.
 
 ## Guides
 
@@ -159,10 +160,10 @@ day page below has my notes, the commands I ran, and my own thinking on the topi
 
 ```bash
 direnv allow            # .envrc: bootcamp-only KUBECONFIG at .kube/bootcamp.yaml
-mise install            # .mise.toml: pinned kubectl, kind, helm, flux, cilium, kyverno, bao...
-colima start --cpu 6 --memory 10 --disk 60
-kind create cluster --name bootcamp
-kubectl config current-context   # must print kind-bootcamp
+mise install            # .mise.toml: pinned kubectl, helm, flux, cilium, sops, age, cmctl, bao...
+brew install --cask virtualbox vagrant
+cd labs/kubeadm-ha && vagrant up # then follow labs/kubeadm-ha/README.md
+kubectl config current-context   # must print kubernetes-admin@kubernetes
 ```
 
 Inside this repo `kubectl`, `k9s`, `helm` and `flux` only see the bootcamp kubeconfig, so
@@ -170,8 +171,8 @@ work clusters are unreachable. Machine-local overrides go in `.envrc.local` (git
 
 ## Working rules
 
-- **Own cluster.** Use a dedicated cluster name (e.g. `kind-bootcamp`) and confirm
-  `kubectl config current-context` before every apply. Never point this repo at a work cluster.
+- **Own cluster.** Confirm `kubectl config current-context` prints the lab context before
+  every apply. Never point this repo at a work cluster.
 - **Notes after doing.** Each session gets a page in `docs/days/`, filled in after the lab from
   `templates/day-notes.md`. Add it to the session log and update the phase status above.
 - **No secrets in git.** `pre-commit` runs gitleaks; install with `pre-commit install`.

@@ -1,0 +1,30 @@
+# Lesson 0011, part A: node-local volumes only. Everything replicated is off.
+localpv-provisioner:
+  enabled: true
+  hostpathClass:
+    enabled: true
+    isDefaultClass: true
+mayastor:
+  enabled: false
+  localpv-provisioner:
+    enabled: false
+  etcd:
+    localpvScConfig:
+      enabled: false
+engines:
+  replicated:
+    mayastor:
+      enabled: false
+  local:
+    lvm:
+      enabled: false
+    zfs:
+      enabled: false
+    hostpath:
+      enabled: true
+    rawfile:
+      enabled: false
+loki:
+  enabled: false
+alloy:
+  enabled: false

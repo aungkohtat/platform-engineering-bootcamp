@@ -1,0 +1,8 @@
+# Lesson 0011, part B: shared ReadWriteMany volumes from the NFS export on kyl-cp3.
+nfs:
+  server: 192.168.56.13
+  path: /srv/nfs/pe-lab
+storageClass:
+  name: nfs
+  accessModes: ReadWriteMany
+  reclaimPolicy: Retain
