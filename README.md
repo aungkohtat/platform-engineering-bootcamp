@@ -8,6 +8,13 @@ Everything here is my own work. Course slides and instructor material are not pu
 Notes are plain Markdown in [`docs/days/`](docs/days/), one page per session, read
 directly on GitHub. Start with [Day 1](docs/days/day-01-intro.md).
 
+## The lab today
+
+[![Lab architecture: a Mac reaches three control planes through kyl-vip, and apps on two workers through lab-gateway](docs/images/lab-architecture.svg)](labs/kubeadm-ha/)
+
+Moving dots show the traffic that works now. Dashed purple boxes come in Phase 2. Select
+the picture to open the build guide.
+
 ## The full picture
 
 The platform I'm building, laid out in the five planes of the internal developer platform
