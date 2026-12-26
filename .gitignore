@@ -7,6 +7,11 @@
 kubeconfig*
 *-credentials*
 *.token
+# age private keys (SOPS): the one file that must never be committed
+*.agekey
+keys.txt
+# kubeadm join tokens and certificate key
+init.out
 
 # Terraform (if used)
 .terraform/
@@ -21,6 +26,11 @@ charts/*.tgz
 .DS_Store
 .idea/
 .vscode/
+
+# Local build output
+node_modules/
+dist/
+.astro/
 
 # Bootcamp local state
 .kube/
