@@ -1,15 +1,18 @@
 # -*- mode: ruby -*-
-# PE Bootcamp Phase 1 lab: 3 control planes and 3 workers on VirtualBox, bridged onto
-# the home LAN so the VIP and Cilium's LoadBalancer IPs are reachable from any device.
+# PE Bootcamp Phase 1 lab: 3 control planes and 2 workers on VirtualBox, on a host-only
+# network so this Mac always reaches the VIP and Cilium's LoadBalancer IPs, on any Wi-Fi.
 #
 # API server HA follows the course: keepalived floats one VIP straight onto :6443 of
 # whichever control plane has a healthy apiserver. No HAProxy, no kube-proxy.
 #
-# Every address below must sit OUTSIDE the router's DHCP pool. Override per run, e.g.
-#   LAN=192.168.0 BRIDGE="en7: USB 10/100/1000 LAN" vagrant up
+# To expose the lab to other LAN devices, bridge it to Ethernet (not Wi-Fi: the host then
+# can't reach the VIP). Addresses must sit OUTSIDE the router's DHCP pool, and the IPs in
+# manifests/cilium-*.yaml must match:
+#   NETWORK=bridged LAN=192.168.1 BRIDGE="en7: USB 10/100/1000 LAN" vagrant up
 
 BOX         = "bento/ubuntu-26.04"
-LAN         = ENV.fetch("LAN", "192.168.1")
+NETWORK     = ENV.fetch("NETWORK", "hostonly")  # hostonly | bridged
+LAN         = ENV.fetch("LAN", "192.168.56")
 VIP         = "#{LAN}.10"
 VIP_NAME    = "kyl-vip"
 K8S_VERSION = ENV.fetch("K8S_VERSION", "1.36.5")  # newest minor Cilium 1.20 and Envoy Gateway v1.9 both test
@@ -18,11 +21,20 @@ K8S_VERSION = ENV.fetch("K8S_VERSION", "1.36.5")  # newest minor Cilium 1.20 and
 #   VBoxManage list bridgedifs | grep ^Name
 BRIDGE = ENV["BRIDGE"] ? [ENV["BRIDGE"]] : ["en0: Wi-Fi", "en0: Wi-Fi (AirPort)"]
 
-# ~18 GB total: sized for a 32 GB host. The course suggests 4 GB / 8 GB, which needs 36 GB.
+# ~13.5 GB total: sized for a 24 GB host. The course suggests 4 GB / 8 GB with 3 workers,
+# which needs 36 GB. On 32 GB: CP_MEMORY=3072 WK_MEMORY=4096 WORKER_COUNT=3 vagrant up
 CP_CPUS   = ENV.fetch("CP_CPUS", "2").to_i
-CP_MEMORY = ENV.fetch("CP_MEMORY", "3072").to_i
+CP_MEMORY = ENV.fetch("CP_MEMORY", "2560").to_i
 WK_CPUS   = ENV.fetch("WK_CPUS", "2").to_i
 WK_MEMORY = ENV.fetch("WK_MEMORY", "3072").to_i
+WORKER_COUNT = ENV.fetch("WORKER_COUNT", "2").to_i
+
+# Optional Beszel agent on every node, enabled once BESZEL_TOKEN is set. On the hub host the key is
+#   ssh-keygen -y -f ~/.local/beszel/beszel_data/id_ed25519
+# and BESZEL_TOKEN is a universal token from the hub's Settings -> Tokens.
+BESZEL_KEY     = ENV["BESZEL_KEY"]
+BESZEL_TOKEN   = ENV["BESZEL_TOKEN"]
+BESZEL_HUB_URL = ENV["BESZEL_HUB_URL"]
 
 CONTROL_PLANES = [
   { name: "kyl-cp1", ip: "#{LAN}.11", priority: 150 },
@@ -33,7 +45,7 @@ WORKERS = [
   { name: "kyl-w1", ip: "#{LAN}.14" },
   { name: "kyl-w2", ip: "#{LAN}.15" },
   { name: "kyl-w3", ip: "#{LAN}.16" },
-]
+].first(WORKER_COUNT)
 
 HOSTS = ([{ name: VIP_NAME, ip: VIP }] + CONTROL_PLANES + WORKERS)
   .map { |n| "#{n[:ip]} #{n[:name]}" }.join("\n")
@@ -47,9 +59,13 @@ Vagrant.configure("2") do |config|
   def node(config, n, cpus, memory)
     config.vm.define n[:name] do |m|
       m.vm.hostname = n[:name]
-      # Static IP on the LAN. The NAT adapter Vagrant always adds keeps the default
-      # route, so the VMs reach the internet through the host either way.
-      m.vm.network "public_network", ip: n[:ip], netmask: "255.255.255.0", bridge: BRIDGE
+      # Static IP on the lab network. The NAT adapter Vagrant always adds keeps the
+      # default route, so the VMs reach the internet through the host either way.
+      if NETWORK == "bridged"
+        m.vm.network "public_network", ip: n[:ip], netmask: "255.255.255.0", bridge: BRIDGE
+      else
+        m.vm.network "private_network", ip: n[:ip], netmask: "255.255.255.0"
+      end
       m.vm.provider "virtualbox" do |vb|
         vb.name   = n[:name]
         vb.cpus   = cpus
@@ -58,6 +74,16 @@ Vagrant.configure("2") do |config|
       end
       m.vm.provision "common", type: "shell", path: "scripts/common.sh",
         env: { "NODE_IP" => n[:ip], "K8S_VERSION" => K8S_VERSION, "HOSTS" => HOSTS }
+      m.vm.provision "tuning", type: "shell", path: "scripts/tuning.sh"
+      unless BESZEL_TOKEN.to_s.empty?
+        m.vm.provision "beszel-agent", type: "shell", path: "scripts/beszel-agent.sh",
+          env: {
+            "NODE_IP"        => n[:ip],
+            "BESZEL_KEY"     => BESZEL_KEY,
+            "BESZEL_TOKEN"   => BESZEL_TOKEN,
+            "BESZEL_HUB_URL" => BESZEL_HUB_URL,
+          }
+      end
       yield m if block_given?
     end
   end
@@ -75,7 +101,12 @@ Vagrant.configure("2") do |config|
         }
       if n[:name] == "kyl-cp1"
         m.vm.provision "kubeadm-config", type: "shell", path: "scripts/kubeadm-config.sh",
-          env: { "NODE_IP" => n[:ip], "VIP_NAME" => VIP_NAME, "K8S_VERSION" => K8S_VERSION }
+          env: {
+            "NODE_IP"     => n[:ip],
+            "VIP"         => VIP,
+            "VIP_NAME"    => VIP_NAME,
+            "K8S_VERSION" => K8S_VERSION,
+          }
       end
     end
   end

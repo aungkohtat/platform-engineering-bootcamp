@@ -1,13 +1,13 @@
-# Lesson 0004: LoadBalancer IPs from a LAN range, announced over ARP by one worker
-# per Service. The range must sit outside the router's DHCP pool.
+# Lesson 0004: LoadBalancer IPs from the lab network, announced over ARP by one worker
+# per Service. If you bridge the lab, use a range outside the router's DHCP pool.
 apiVersion: cilium.io/v2
 kind: CiliumLoadBalancerIPPool
 metadata:
   name: lan-pool
 spec:
   blocks:
-    - start: 192.168.1.200
-      stop: 192.168.1.207
+    - start: 192.168.56.200
+      stop: 192.168.56.207
 ---
 apiVersion: cilium.io/v2alpha1
 kind: CiliumL2AnnouncementPolicy
@@ -20,4 +20,4 @@ spec:
       - key: node-role.kubernetes.io/control-plane
         operator: DoesNotExist
   loadBalancerIPs: true
-  externalIPs: true
+  externalIPs: false

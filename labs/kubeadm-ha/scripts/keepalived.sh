@@ -8,7 +8,8 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get install -y -q keepalived
 
 # The interface holding the LAN IP. Look it up rather than hardcoding enp0s8.
-IFACE=$(ip -o -4 addr show | awk -v ip="$NODE_IP" '$4 ~ "^"ip"/" {print $2; exit}')
+# No early `exit` in awk: it can SIGPIPE `ip` and fail the pipeline under pipefail.
+IFACE=$(ip -o -4 addr show | awk -v ip="$NODE_IP" '!f && $4 ~ "^"ip"/" {print $2; f=1}')
 [[ -n "$IFACE" ]] || {
     echo "no interface has ${NODE_IP}" >&2
     exit 1
@@ -26,7 +27,7 @@ done
 # priority drops by the same 20, and kyl-cp1 still wins the VIP, so init can reach it.
 # Once running, a failed apiserver drops a node below the next one and the VIP moves.
 #
-# Unicast VRRP: multicast over a Wi-Fi bridge is unreliable.
+# Unicast VRRP: no reliance on multicast, whichever network the VMs use.
 cat >/etc/keepalived/keepalived.conf <<EOF
 global_defs {
     router_id $(hostname)
