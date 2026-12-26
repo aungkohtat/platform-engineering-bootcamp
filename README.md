@@ -87,8 +87,8 @@ flowchart TB
   classDef done fill:#d1fae5,stroke:#059669,color:#064e3b
   classDef wip fill:#fef3c7,stroke:#d97706,color:#78350f
   classDef todo fill:#f3f4f6,stroke:#9ca3af,color:#374151
-  class cp,net,lb,wk done
-  class ten,gw,sto wip
+  class cp,net,lb,wk,gw,sto done
+  class ten wip
   class portal,paths,xp,scm,ci,reg,flux,kc,bao,kyv,cm,falco,otel,lgtm,slo todo
 ```
 
