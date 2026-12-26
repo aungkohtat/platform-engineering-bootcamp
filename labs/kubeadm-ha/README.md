@@ -188,7 +188,8 @@ Key values in `manifests/cilium-values.yaml`:
 ```bash
 cilium status                                  # KubeProxyReplacement: True, all OK
 kubectl get nodes                              # all 5 Ready
-kubectl -n kube-system rollout restart deploy coredns   # if CoreDNS stayed Pending
+kubectl -n kube-system rollout restart deploy coredns   # both pods often start on one node
+kubectl -n kube-system get pods -l k8s-app=kube-dns -o wide   # want two different nodes
 cilium connectivity test                       # several minutes; all green
 cilium connectivity test --cleanup
 ```
@@ -232,16 +233,25 @@ helm upgrade --install openebs openebs/openebs --version 4.6.2 \
 
 **Shared class.** kyl-cp3 doubles as the NFS server, and every node needs the NFS client:
 ```bash
-vagrant ssh kyl-cp3 -c 'sudo apt-get install -y nfs-kernel-server && sudo mkdir -p /srv/nfs/pe-lab &&
+vagrant ssh kyl-cp3 -c 'sudo apt-get install -y nfs-kernel-server && sudo mkdir -p /srv/nfs/pe-lab /etc/exports.d &&
   echo "/srv/nfs/pe-lab 192.168.56.0/24(rw,sync,no_subtree_check,no_root_squash)" | sudo tee /etc/exports.d/pe-lab.exports &&
-  sudo exportfs -ra && sudo systemctl enable --now nfs-server'
+  sudo exportfs -ra && sudo systemctl enable --now nfs-server && sudo exportfs -v'
 for n in kyl-cp1 kyl-cp2 kyl-cp3 kyl-w1 kyl-w2; do vagrant ssh $n -c "sudo apt-get install -y nfs-common"; done
 
 helm repo add nfs-subdir-external-provisioner https://kubernetes-sigs.github.io/nfs-subdir-external-provisioner/
 helm upgrade --install nfs-subdir nfs-subdir-external-provisioner/nfs-subdir-external-provisioner \
   --version 4.0.18 -n nfs-provisioner --create-namespace -f manifests/nfs-values.yaml
 kubectl get storageclass                       # openebs-hostpath (default), nfs
+kubectl get pods -n nfs-provisioner            # 1/1 Running
 ```
+
+**If the NFS pod stays in `ContainerCreating`**, read the reason with
+`kubectl -n nfs-provisioner get events`:
+- `bad option … need a /sbin/mount.<type> helper`: that node has no `nfs-common`.
+- `access denied by server`: kyl-cp3 isn't exporting the folder. `sudo exportfs -v` there
+  must list `/srv/nfs/pe-lab`.
+
+After fixing it, run `kubectl -n nfs-provisioner rollout restart deploy` to retry at once.
 
 ## Lesson 0012: HTTP routing with the Gateway API
 
