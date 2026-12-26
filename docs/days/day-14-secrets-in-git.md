@@ -1,14 +1,18 @@
 # Day 14 · Secrets in Git, safely: SOPS and age
 
-**Date:** 2026-11-29 · **Course:** Phase 2, lesson 0011 · **Status:** prep notes from the official Flux docs; course lesson not published yet, lab to do
+**Date:** 2026-11-29 · **Course:** Phase 2, lesson 0011 · **Status:** prep notes from the official Flux docs, checked against the course lesson; lab to do
 
 **Lab:** none yet. Runs in the `pe-fleet` GitOps repo once Flux is bootstrapped (lesson 0007).
 
 **Win:** ciphertext in Git, plaintext only in-cluster.
 
-> **Prep notes.** Written from the official Flux SOPS guide before the course lesson was
-> published and before I ran the lab. "What I built", "Verify" and "Break it" are the plan,
-> not results. Update this page against lesson 0011 and the lab.
+> **Prep notes.** Written from the official Flux SOPS guide before I ran the lab. "What I
+> built", "Verify" and "Break it" are the plan, not results.
+>
+> **Where this differs from lesson 0011.** The lesson encrypts any file under a `secrets`
+> path; I match `*.enc.yaml`, so the name shows a file is encrypted. The lesson also creates
+> the key Secret as `sops-age-pe-lab` but points Flux at `sops-age`. The two must match, so I
+> use `sops-age` in both places.
 
 ## Why
 

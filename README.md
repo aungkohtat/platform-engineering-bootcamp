@@ -139,6 +139,12 @@ day page below has my notes, the commands I ran, and my own thinking on the topi
 | 12 | | _notes to write_ | |
 | 13 | | _notes to write_ | |
 | 14 | 2026-11-29 | [Secrets in Git, safely: SOPS and age](docs/days/day-14-secrets-in-git.md) | Phase 2 · lesson 0011 |
+| 15 | | _notes to write_ | |
+| 16 | | _notes to write_ | |
+| 17 | | _notes to write_ | |
+| 18 | | _notes to write_ | |
+| 19 | | _notes to write_ | |
+| 20 | | _notes to write_ | |
 
 ## Labs
 
